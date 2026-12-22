@@ -1,8 +1,9 @@
 name: Deploy to Amazon ECS
 
+# Manual only: this needs AWS variables to be configured and creates billable
+# resources. Start it from the Actions tab.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
