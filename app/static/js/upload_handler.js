@@ -3,7 +3,8 @@ import { formatBytes, icon, toast } from "./ui_helpers.js";
 
 const DOCUMENTS_KEY = "context-desk-documents-v1";
 const ALLOWED_EXTENSIONS = new Set(["pdf", "txt", "md", "docx"]);
-const MAX_FILE_BYTES = 200 * 1024 * 1024;
+// Keep in sync with MAX_UPLOAD_BYTES on the API
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 export class DocumentStore {
   constructor() {
@@ -94,7 +95,7 @@ function validateFile(file) {
   if (!extension || !ALLOWED_EXTENSIONS.has(extension)) {
     return `${file.name}: unsupported file type.`;
   }
-  if (file.size > MAX_FILE_BYTES) return `${file.name}: file exceeds 200 MB.`;
+  if (file.size > MAX_FILE_BYTES) return `${file.name}: file exceeds 25 MB.`;
   if (!file.size) return `${file.name}: file is empty.`;
   return null;
 }
