@@ -21,6 +21,10 @@ services:
       context: .
       dockerfile: docker/Dockerfile.api
     restart: unless-stopped
+    # Pass every setting in .env to the app; the values below take precedence
+    env_file:
+      - path: .env
+        required: false
     environment:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       QDRANT_URL: http://qdrant:6333
