@@ -1,6 +1,11 @@
 # Offline-Vector RAG Application
 
-A production-oriented RAG application using **FastAPI, local BGE embeddings, Qdrant, Groq, Docker, and a browser UI**.
+Ask questions about your own documents and get answers with citations. Built with
+**FastAPI, local BGE embeddings, Qdrant, Groq, Docker, and a browser UI**.
+
+> **What "offline" means here:** parsing, embedding, and vector search run on your
+> machine. Only the question and the retrieved passages are sent to Groq to write the
+> answer, so that step needs internet access and a Groq API key.
 
 Documents are chunked, embedded locally, stored in Qdrant, and retrieved at query time. Relevant context is sent to Groq to generate a grounded answer with citations.
 
@@ -67,16 +72,17 @@ The configured Groq model is `openai/gpt-oss-120b`.
 
 ## 1. Clone and enter the project
 
-```powershell
-cd C:\Projects\RAG\rag-app
+```bash
+git clone https://github.com/HarshSrivastava77/Offline-Vector-RAG-Application.git
+cd Offline-Vector-RAG-Application
 ```
 
 ## 2. Create `.env`
 
-PowerShell:
-
-```powershell
-Copy-Item .env.example .env
+```bash
+cp .env.example .env           # macOS / Linux
+Copy-Item .env.example .env    # Windows PowerShell
+copy .env.example .env         # Windows Command Prompt
 ```
 
 Set:
@@ -87,6 +93,9 @@ QDRANT_URL=http://qdrant:6333
 ```
 
 **Important:** inside Docker, use `qdrant:6333`, not `localhost:6333`.
+
+The ports are published on your own computer only, because the app has no login. Set
+`RAG_BIND_ADDRESS=0.0.0.0` in `.env` if other computers need to reach it.
 
 ## 3. Start the application
 
@@ -105,9 +114,9 @@ docker compose ps
 Expected:
 
 ```text
-rag-app-api-1      Up (healthy)
-rag-app-qdrant-1   Up (healthy)
-rag-app-ui-1       Up (healthy)
+offline-vector-rag-application-api-1      Up (healthy)
+offline-vector-rag-application-qdrant-1   Up (healthy)
+offline-vector-rag-application-ui-1       Up (healthy)
 ```
 
 ## 5. Test the API
@@ -192,6 +201,14 @@ curl -X POST http://localhost:8000/ingest \
 
 ## Batch ingest
 
+Put files in `data/`, which is mounted read-only in the API container as `imports`:
+
+```bash
+curl -X POST http://localhost:8000/ingest -F "folder_path=imports"
+```
+
+For local development without Docker:
+
 ```bash
 python -m scripts.ingest_documents data
 ```
@@ -223,6 +240,7 @@ Common settings:
 |---|---|
 | `GROQ_API_KEY` | unset |
 | `QDRANT_URL` | `http://qdrant:6333` |
+| `QDRANT_API_KEY` | unset (needed for Qdrant Cloud) |
 | `QDRANT_COLLECTION` | `documents` |
 | `VECTOR_SIZE` | `384` |
 | `EMBEDDING_MODEL` | `BAAI/bge-small-en-v1.5` |
@@ -235,6 +253,8 @@ Common settings:
 | `LLM_MAX_TOKENS` | `1200` |
 | `RAG_API_PORT` | `8000` |
 | `RAG_UI_PORT` | `8501` |
+| `RAG_BIND_ADDRESS` | `127.0.0.1` |
+| `MAX_UPLOAD_BYTES` | `26214400` (25 MB) |
 
 See `.env.example` for the complete configuration list.
 
@@ -242,10 +262,11 @@ See `.env.example` for the complete configuration list.
 
 ### `no configuration file provided`
 
-You are in the wrong directory.
+You are in the wrong directory. Run the command from the folder that contains
+`docker-compose.yml`:
 
 ```powershell
-cd C:\Projects\RAG\rag-app
+cd Offline-Vector-RAG-Application
 ```
 
 ### `port is already allocated`
@@ -256,7 +277,14 @@ Check who owns port 8000:
 docker ps --format "table {{.Names}}\t{{.Ports}}" | findstr 8000
 ```
 
-Stop the conflicting Docker Compose project/container before starting this application.
+Stop that container, or keep it running and give this app other ports in `.env`:
+
+```env
+RAG_API_PORT=8001
+RAG_UI_PORT=8502
+RAG_QDRANT_HTTP_PORT=6343
+RAG_QDRANT_GRPC_PORT=6344
+```
 
 ### API unhealthy / Qdrant name resolution
 
@@ -375,7 +403,7 @@ docker compose down --volumes
 # Project Structure
 
 ```text
-rag-app/
+Offline-Vector-RAG-Application/
 ├── app/                  # FastAPI + RAG pipeline
 ├── data/                 # Documents / application data
 ├── deployment/           # AWS deployment files
@@ -398,7 +426,10 @@ The repository also contains documented AWS deployment paths for:
 - ECS Fargate + ALB + EFS
 - GitHub OIDC deployment
 
-See the `deployment/` directory and the full deployment documentation for production setup.
+The templates are in `deployment/`, and the ECS workflow in
+`.github/workflows/deploy.yml` runs only when started manually from the Actions tab.
+Both create billable AWS resources, so set a budget alert first. The app has no login:
+put authentication in front of it before exposing it to the internet.
 
 ---
 
@@ -416,3 +447,8 @@ flowchart LR
     H --> I[Groq]
     I --> J[Answer + Citations]
 ```
+
+
+## Author
+
+**Harsh Srivastava** — [@HarshSrivastava77](https://github.com/HarshSrivastava77)
