@@ -164,11 +164,12 @@ class VectorStore:
             )
         return results
 
-    def delete_source(self, source: str) -> None:
-        """Remove existing points for a source before replacement.
+    def delete_source(self, source: str, keep_ids: Sequence[str] = ()) -> None:
+        """Remove points for a source, except the ones just written.
 
         Args:
             source: Exact source filename.
+            keep_ids: Point IDs of the current version of the source.
 
         Raises:
             VectorStoreUnavailableError: If Qdrant fails.
@@ -181,7 +182,10 @@ class VectorStore:
                         key="source",
                         match=models.MatchValue(value=source),
                     )
-                ]
+                ],
+                must_not=(
+                    [models.HasIdCondition(has_id=list(keep_ids))] if keep_ids else None
+                ),
             )
         )
         try:

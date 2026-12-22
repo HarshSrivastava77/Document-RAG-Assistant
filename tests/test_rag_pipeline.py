@@ -15,6 +15,7 @@ from app.schemas import (
     RetrievedChunk,
     TextChunk,
 )
+from app.utils.exception_handler import VectorStoreUnavailableError
 
 
 def make_pipeline(settings: Settings) -> tuple[RAGPipeline, MagicMock, MagicMock]:
@@ -73,15 +74,32 @@ def make_pipeline(settings: Settings) -> tuple[RAGPipeline, MagicMock, MagicMock
 
 
 @pytest.mark.asyncio
-async def test_ingest_replaces_source_before_upsert(settings: Settings) -> None:
-    """Ingestion removes stale source chunks before stable-ID upsert."""
+async def test_ingest_removes_stale_chunks_after_upsert(settings: Settings) -> None:
+    """The old version is only removed once the new one is stored."""
     pipeline, vector_store, _ = make_pipeline(settings)
 
     result = await pipeline.ingest([Path("doc.txt")])
 
     assert result.chunks_upserted == 1
-    vector_store.delete_source.assert_called_once_with("doc.txt")
-    vector_store.upsert.assert_called_once()
+    assert [call[0] for call in vector_store.method_calls] == [
+        "upsert",
+        "delete_source",
+    ]
+    vector_store.delete_source.assert_called_once_with(
+        "doc.txt", ["5a7c410d-9ca8-4f78-af36-8299af86799a"]
+    )
+
+
+@pytest.mark.asyncio
+async def test_failed_upsert_keeps_the_previous_version(settings: Settings) -> None:
+    """A storage failure must not delete the already indexed chunks."""
+    pipeline, vector_store, _ = make_pipeline(settings)
+    vector_store.upsert.side_effect = VectorStoreUnavailableError("down")
+
+    with pytest.raises(VectorStoreUnavailableError):
+        await pipeline.ingest([Path("doc.txt")])
+
+    vector_store.delete_source.assert_not_called()
 
 
 @pytest.mark.asyncio

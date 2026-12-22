@@ -29,6 +29,8 @@ def test_upsert_search_filter_and_delete(settings: Settings) -> None:
 
     assert len(results) == 1
     assert results[0].source == "guide.md"
+    store.delete_source("guide.md", keep_ids=[chunk.point_id])
+    assert len(store.search(vector, top_k=5)) == 1
     store.delete_source("guide.md")
     assert store.search(vector, top_k=5) == []
     store.close()

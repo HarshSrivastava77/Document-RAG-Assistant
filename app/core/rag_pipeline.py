@@ -79,8 +79,13 @@ class RAGPipeline:
                 [chunk.text for chunk in chunks],
             )
             source = documents[0].source
-            await asyncio.to_thread(self._vector_store.delete_source, source)
+            # Write the new version first, so a failure never loses the old one.
             count = await asyncio.to_thread(self._vector_store.upsert, chunks, vectors)
+            await asyncio.to_thread(
+                self._vector_store.delete_source,
+                source,
+                [chunk.point_id for chunk in chunks],
+            )
             total_chunks += count
             sources.append(source)
             logger.info("file_ingested", extra={"source": source, "chunks": count})
