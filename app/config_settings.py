@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     api_base_url: str = "http://api:8000"
 
     qdrant_url: str = "http://qdrant:6333"
+    qdrant_api_key: str | None = None
     qdrant_collection: str = "documents"
     qdrant_timeout_seconds: int = 10
     vector_size: int = 384

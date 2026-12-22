@@ -1,5 +1,8 @@
 """Tests for the Qdrant adapter."""
 
+from unittest.mock import MagicMock
+
+import pytest
 from qdrant_client import QdrantClient
 
 from app.config_settings import Settings
@@ -29,3 +32,16 @@ def test_upsert_search_filter_and_delete(settings: Settings) -> None:
     store.delete_source("guide.md")
     assert store.search(vector, top_k=5) == []
     store.close()
+
+
+def test_api_key_is_sent_to_hosted_qdrant(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Hosted clusters such as Qdrant Cloud require an API key."""
+    client = MagicMock()
+    monkeypatch.setattr("app.core.vector_store.QdrantClient", client)
+    settings.qdrant_api_key = "secret"
+
+    VectorStore(settings)
+
+    assert client.call_args.kwargs["api_key"] == "secret"

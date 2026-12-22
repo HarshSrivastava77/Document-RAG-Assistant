@@ -24,6 +24,7 @@ class VectorStore:
         self._settings = settings
         self._client = client or QdrantClient(
             url=settings.qdrant_url,
+            api_key=settings.qdrant_api_key or None,
             timeout=settings.qdrant_timeout_seconds,
         )
 
