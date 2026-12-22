@@ -21,6 +21,7 @@ def settings(tmp_path: Path) -> Iterator[Settings]:
     yield Settings(
         data_dir=tmp_path,
         upload_dir=tmp_path / "uploads",
+        import_dir=tmp_path / "imports",
         embedding_cache_dir=tmp_path / "models",
         qdrant_collection="test_documents",
     )

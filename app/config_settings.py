@@ -50,6 +50,7 @@ class Settings(BaseSettings):
 
     data_dir: Path = Path("data")
     upload_dir: Path = Path("data/uploads")
+    import_dir: Path = Path("imports")
     max_upload_bytes: int = 25 * 1024 * 1024
     allowed_extensions: frozenset[str] = frozenset({".pdf", ".txt", ".md", ".docx"})
     request_timeout_seconds: float = 120.0

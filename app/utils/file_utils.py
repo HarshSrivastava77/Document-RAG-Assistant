@@ -126,9 +126,7 @@ class FileIntakeService:
         Raises:
             InvalidDocumentError: If no supported input is provided.
         """
-        paths = (
-            discover_documents(Path(folder_path), self._settings) if folder_path else []
-        )
+        paths = self._discover_imports(folder_path) if folder_path else []
         for upload in uploads or []:
             paths.append(await persist_upload(upload, self._settings))
         if not paths:
@@ -136,3 +134,25 @@ class FileIntakeService:
                 "Provide folder_path or at least one supported file"
             )
         return paths
+
+    def _discover_imports(self, folder_path: str) -> list[Path]:
+        """Find documents in a folder the API is allowed to read.
+
+        Args:
+            folder_path: Folder inside the configured import directory.
+
+        Returns:
+            Supported file paths.
+
+        Raises:
+            InvalidDocumentError: If the folder is outside the import directory.
+        """
+        allowed = self._settings.import_dir.resolve()
+        folder = Path(folder_path).resolve()
+        if not folder.is_relative_to(allowed):
+            raise InvalidDocumentError(f"folder_path must be inside {allowed}")
+        return [
+            path
+            for path in discover_documents(folder, self._settings)
+            if path.resolve().is_relative_to(allowed)
+        ]
