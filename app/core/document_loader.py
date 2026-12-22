@@ -2,9 +2,13 @@
 
 import logging
 from pathlib import Path
+from zipfile import BadZipFile
 
 from docx import Document
+from docx.opc.exceptions import PackageNotFoundError
+from docx.table import Table
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 
 from app.config_settings import Settings
 from app.schemas import LoadedDocument
@@ -42,7 +46,14 @@ class DocumentLoader:
         digest = hash_bytes(content)
         try:
             pages = self._extract(valid_path)
-        except (OSError, ValueError, KeyError) as exc:
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            BadZipFile,
+            PackageNotFoundError,
+            PyPdfError,
+        ) as exc:
             raise InvalidDocumentError(
                 f"Could not read {valid_path.name}: {exc}"
             ) from exc
@@ -87,6 +98,26 @@ class DocumentLoader:
                 for index, page in enumerate(reader.pages)
             ]
         if suffix == ".docx":
-            document = Document(str(path))
-            return [(1, "\n".join(paragraph.text for paragraph in document.paragraphs))]
+            return [(1, self._extract_docx(path))]
         return [(1, path.read_text(encoding="utf-8", errors="replace"))]
+
+    @staticmethod
+    def _extract_docx(path: Path) -> str:
+        """Extract paragraphs and tables in document order.
+
+        Args:
+            path: DOCX file path.
+
+        Returns:
+            Document text, with one line per table row.
+        """
+        lines: list[str] = []
+        for block in Document(str(path)).iter_inner_content():
+            if isinstance(block, Table):
+                lines.extend(
+                    " | ".join(cell.text.strip() for cell in row.cells)
+                    for row in block.rows
+                )
+            else:
+                lines.append(block.text)
+        return "\n".join(lines)
