@@ -35,6 +35,7 @@ cat > .env <<EOF
 GROQ_API_KEY=${GROQ_API_KEY}
 APP_ENV=production
 LOG_LEVEL=INFO
+RAG_BIND_ADDRESS=0.0.0.0
 EOF
 
 docker compose up --build --detach
