@@ -349,7 +349,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 ```bash
 ruff check app tests scripts ui
-black --check --line-length 100 app tests scripts ui
+black --check app tests scripts ui
 mypy app --ignore-missing-imports
 pytest -q
 ```
