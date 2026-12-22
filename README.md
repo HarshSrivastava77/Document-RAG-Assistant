@@ -2,7 +2,7 @@
 
 A production-oriented RAG application using **FastAPI, local BGE embeddings, Qdrant, Groq, Docker, and a browser UI**.
 
-Documents are chunked, embedded locally, stored in Qdrant, and retrieved at query time. Relevant context is sent to Groq to generate a grounded answer with citations. fileciteturn0file0L5-L13
+Documents are chunked, embedded locally, stored in Qdrant, and retrieved at query time. Relevant context is sent to Groq to generate a grounded answer with citations.
 
 ## Architecture
 
@@ -53,7 +53,7 @@ flowchart TD
 - Streaming query support
 - Docker Compose deployment
 - Optional Streamlit client
-- AWS EC2 and ECS deployment paths fileciteturn0file0L61-L65
+- AWS EC2 and ECS deployment paths
 
 ## Prerequisites
 
@@ -61,7 +61,7 @@ flowchart TD
 - A valid Groq API key
 - Python 3.11 only for local development
 
-The configured Groq model is `openai/gpt-oss-120b`. fileciteturn0file0L69-L77
+The configured Groq model is `openai/gpt-oss-120b`.
 
 # Run with Docker
 
@@ -86,7 +86,7 @@ GROQ_API_KEY=your_groq_api_key
 QDRANT_URL=http://qdrant:6333
 ```
 
-**Important:** inside Docker, use `qdrant:6333`, not `localhost:6333`. fileciteturn0file0L239-L243
+**Important:** inside Docker, use `qdrant:6333`, not `localhost:6333`.
 
 ## 3. Start the application
 
@@ -94,7 +94,7 @@ QDRANT_URL=http://qdrant:6333
 docker compose up -d --build
 ```
 
-The first build downloads the local BGE model into the API image. fileciteturn0file0L103-L107
+The first build downloads the local BGE model into the API image.
 
 ## 4. Check containers
 
@@ -122,7 +122,7 @@ Expected:
 {"status":"ok","qdrant":"ok","embedding_model":"BAAI/bge-small-en-v1.5"}
 ```
 
-The health endpoint returns HTTP 200 when Qdrant is reachable. fileciteturn0file0L303-L315
+The health endpoint returns HTTP 200 when Qdrant is reachable.
 
 ## 6. Open the application
 
@@ -140,7 +140,7 @@ Qdrant dashboard:
 
 Optional Streamlit UI:
 
-**http://localhost:8501** fileciteturn0file0L103-L113
+**http://localhost:8501**
 
 # Use the RAG Application
 
@@ -172,7 +172,7 @@ Invoke-RestMethod `
     -Body $body
 ```
 
-The query response contains `answer` and `citations`. fileciteturn0file0L355-L397
+The query response contains `answer` and `citations`.
 
 # API
 
@@ -213,7 +213,7 @@ python -m scripts.ingest_documents data
 curl -X DELETE http://localhost:8000/collection
 ```
 
-The next ingestion/query recreates the collection. fileciteturn0file0L401-L413
+The next ingestion/query recreates the collection.
 
 # Configuration
 
@@ -236,7 +236,7 @@ Common settings:
 | `RAG_API_PORT` | `8000` |
 | `RAG_UI_PORT` | `8501` |
 
-See `.env.example` for the complete configuration list. fileciteturn0file0L221-L295
+See `.env.example` for the complete configuration list.
 
 # Troubleshooting
 
@@ -354,7 +354,7 @@ mypy app --ignore-missing-imports
 pytest -q
 ```
 
-Tests mock embeddings/Groq and use an in-memory Qdrant client, so no model download, Qdrant daemon, or API key is required for the test suite. fileciteturn0file0L417-L437
+Tests mock embeddings/Groq and use an in-memory Qdrant client, so no model download, Qdrant daemon, or API key is required for the test suite.
 
 # Stop / Reset
 
@@ -370,7 +370,7 @@ Remove containers and named volumes:
 docker compose down --volumes
 ```
 
-⚠️ Removing volumes deletes persisted Qdrant/application data. fileciteturn0file0L117-L135
+⚠️ Removing volumes deletes persisted Qdrant/application data.
 
 # Project Structure
 
@@ -398,7 +398,7 @@ The repository also contains documented AWS deployment paths for:
 - ECS Fargate + ALB + EFS
 - GitHub OIDC deployment
 
-See the `deployment/` directory and the full deployment documentation for production setup. fileciteturn0file0L441-L581
+See the `deployment/` directory and the full deployment documentation for production setup.
 
 ---
 
