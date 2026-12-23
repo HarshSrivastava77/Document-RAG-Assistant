@@ -10,7 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Validated settings loaded from environment variables."""
 
-    app_name: str = "Offline Qdrant RAG API"
+    app_name: str = "Document RAG Assistant API"
     app_version: str = "1.0.0"
     app_env: str = "development"
     log_level: str = "INFO"

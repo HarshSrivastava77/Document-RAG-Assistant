@@ -1,9 +1,9 @@
-# Offline-Vector RAG Application
+# Document RAG Assistant
 
 Ask questions about your own documents and get answers with citations. Built with
 **FastAPI, local BGE embeddings, Qdrant, Groq, Docker, and a browser UI**.
 
-> **What "offline" means here:** parsing, embedding, and vector search run on your
+> **What runs locally:** parsing, embedding, and vector search run on your
 > machine. Only the question and the retrieved passages are sent to Groq to write the
 > answer, so that step needs internet access and a Groq API key.
 
@@ -73,8 +73,8 @@ The configured Groq model is `openai/gpt-oss-120b`.
 ## 1. Clone and enter the project
 
 ```bash
-git clone https://github.com/HarshSrivastava77/Offline-Vector-RAG-Application.git
-cd Offline-Vector-RAG-Application
+git clone https://github.com/HarshSrivastava77/Document-RAG-Assistant.git
+cd Document-RAG-Assistant
 ```
 
 ## 2. Create `.env`
@@ -114,9 +114,9 @@ docker compose ps
 Expected:
 
 ```text
-offline-vector-rag-application-api-1      Up (healthy)
-offline-vector-rag-application-qdrant-1   Up (healthy)
-offline-vector-rag-application-ui-1       Up (healthy)
+document-rag-assistant-api-1      Up (healthy)
+document-rag-assistant-qdrant-1   Up (healthy)
+document-rag-assistant-ui-1       Up (healthy)
 ```
 
 ## 5. Test the API
@@ -266,7 +266,7 @@ You are in the wrong directory. Run the command from the folder that contains
 `docker-compose.yml`:
 
 ```powershell
-cd Offline-Vector-RAG-Application
+cd Document-RAG-Assistant
 ```
 
 ### `port is already allocated`
@@ -403,7 +403,7 @@ docker compose down --volumes
 # Project Structure
 
 ```text
-Offline-Vector-RAG-Application/
+Document-RAG-Assistant/
 ├── app/                  # FastAPI + RAG pipeline
 ├── data/                 # Documents / application data
 ├── deployment/           # AWS deployment files
